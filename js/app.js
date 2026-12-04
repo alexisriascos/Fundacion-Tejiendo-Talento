@@ -11,6 +11,26 @@ const CONFIG_TIENDA = {
   supabaseAnonKey: "sb_publishable_j7iOEuJmGtiKVugWtMTAIw_mMrhjzrf" // Clave pública "anon" (es segura para el navegador)
 };
 
+// Factores de precio para bebidas ancestrales según presentación (redondeados a miles de COP)
+const BEVERAGE_SIZES = [
+  { key: "pequena", label: "Pequeña", multiplier: 0.7 },
+  { key: "mediana", label: "Mediana", multiplier: 1.0 },
+  { key: "grande", label: "Grande", multiplier: 1.3 }
+];
+
+function roundToThousand(amount) {
+  return Math.round(amount / 1000) * 1000;
+}
+
+function getBeverageSizeOptions(basePrice) {
+  const safeBase = Number(basePrice) || 0;
+  return BEVERAGE_SIZES.map((sz) => ({
+    key: sz.key,
+    label: sz.label,
+    price: sz.multiplier === 1.0 ? safeBase : roundToThousand(safeBase * sz.multiplier)
+  }));
+}
+
 // =========================================================================
 // CONEXIÓN A LA BASE DE DATOS (REST de Supabase, sin librerías externas)
 // =========================================================================
@@ -71,7 +91,14 @@ async function saveOrderToDB(order) {
         neighborhood: order.neighborhood,
         address: order.address,
         notes: order.notes || null,
-        items: order.items.map((i) => ({ id: i.id, name: i.name, price: i.price, quantity: i.quantity })),
+        items: order.items.map((i) => ({
+          id: i.id,
+          productId: i.productId || i.id,
+          size: i.size || null,
+          name: i.name,
+          price: i.price,
+          quantity: i.quantity
+        })),
         total: order.total,
         payment_method: "contra_entrega",
         status: "pendiente"
@@ -118,22 +145,22 @@ let products = [
   { id: 17, name: "Chorizo de res ahumado", packagePrice: 14000, line: "carnes", category: "chorizos", unitLabel: "Paquete", isLarge: false, description: "Elaborado con carne seleccionada de res, condimentos tradicionales y un toque ahumado ideal para parrilla o sartén.", image: "img/chorizo-de-res.jpg" },
 
   // --- LÍNEA: BEBIDAS ANCESTRALES DEL PACÍFICO ---
-  { id: 18, name: "Viche (750 ml)", packagePrice: 25000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Destilado artesanal de caña de azúcar elaborado por sabedoras tradicionales del Pacífico colombiano.", image: "img/viche-legendario.jpg" },
-  { id: 19, name: "Arrechón (750 ml)", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Bebida cremosa ancestral preparada con viche, especias dulces, canela, clavo y receta tradicional.", image: "img/arrechon.jpg" },
-  { id: 20, name: "Tomaseca (750 ml)", packagePrice: 28000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Viche macerado con hierbas medicinales, raíces y cortezas aromáticas del litoral Pacífico.", image: "img/tomaseca-tradicional.jpg" },
-  { id: 21, name: "Curao (750 ml)", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Maceración reposada de viche puro con botánicos, raíces y plantas tradicionales.", image: "img/curao-artesanal.jpg" },
-  { id: 22, name: "Crema de Viche (750 ml)", packagePrice: 32000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Suave crema artesanal a base de viche del Pacífico y coco natural con toque de canela.", image: "img/crema-viche.jpg" },
-  { id: 23, name: "Arranca Gallo (750 ml)", packagePrice: 25000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Bebida ancestral artesanal del Pacífico elaborada con borojó, ortiga, canela, clavos y especias naturales.", image: "img/arranca-gallo.jpg" },
-  { id: 24, name: "Pipilongo (750 ml)", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Preparación tradicional del Pacífico con raíz de pipilongo y receta artesanal.", image: "img/pipilongo.jpg" },
-  { id: 25, name: "Caigamos Juntos (750 ml)", packagePrice: 28000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Bebida ancestral artesanal del Pacífico elaborada con frutos nativos, cacao y receta tradicional.", image: "img/caigamos-juntos.jpg" },
-  { id: 26, name: "Siete Polvo (750 ml)", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Bebida ancestral artesanal del Pacífico elaborada con ingredientes naturales tradicionales y receta típica.", image: "img/siete-polvo.jpg" },
-  { id: 27, name: "Paracaido (750 ml)", packagePrice: 32000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Bebida ancestral artesanal del Pacífico preparada con frutos nativos, especias dulces y miel.", image: "img/paracaido.jpg" },
-  { id: 28, name: "Tumbacatre (750 ml)", packagePrice: 25000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Bebida tradicional artesanal del Pacífico colombiano preparada con frutos naturales y especias ancestrales.", image: "img/tumbacatre.jpg" },
-  { id: 29, name: "Crema de Café (750 ml)", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Crema artesanal elaborada con café seleccionado y viche del Pacífico colombiano.", image: "img/crema-de-cafe.jpg" },
-  { id: 30, name: "Fuerzas del Pacífico (750 ml)", packagePrice: 28000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Bebida ancestral cremosa del Pacífico preparada con ingredientes naturales y especias tradicionales.", image: "img/fuerzas-del-pacifico.jpg" },
-  { id: 31, name: "Rompe Con Todo (750 ml)", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Bebida ancestral artesanal del Pacífico elaborada con raíces, especias y frutos tradicionales.", image: "img/rompe-con-todo.jpg" },
-  { id: 32, name: "Crema de maní (750 ml)", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Crema artesanal suave elaborada con maní tostado y receta tradicional del Pacífico.", image: "img/crema-de-mani.jpg" },
-  { id: 33, name: "Saca Frío (750 ml)", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Botella 750 ml", isLarge: false, description: "Bebida ancestral macerada con hierbas medicinales aromáticas del Pacífico colombiano.", image: "img/saca-frio.jpg" }
+  { id: 18, name: "Viche", packagePrice: 25000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Destilado artesanal de caña de azúcar elaborado por sabedoras tradicionales del Pacífico colombiano.", image: "img/viche-legendario.jpg" },
+  { id: 19, name: "Arrechón", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Bebida cremosa ancestral preparada con viche, especias dulces, canela, clavo y receta tradicional.", image: "img/arrechon.jpg" },
+  { id: 20, name: "Tomaseca", packagePrice: 28000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Viche macerado con hierbas medicinales, raíces y cortezas aromáticas del litoral Pacífico.", image: "img/tomaseca-tradicional.jpg" },
+  { id: 21, name: "Curao", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Maceración reposada de viche puro con botánicos, raíces y plantas tradicionales.", image: "img/curao-artesanal.jpg" },
+  { id: 22, name: "Crema de Viche", packagePrice: 32000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Suave crema artesanal a base de viche del Pacífico y coco natural con toque de canela.", image: "img/crema-viche.jpg" },
+  { id: 23, name: "Arranca Gallo", packagePrice: 25000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Bebida ancestral artesanal del Pacífico elaborada con borojó, ortiga, canela, clavos y especias naturales.", image: "img/arranca-gallo.jpg" },
+  { id: 24, name: "Pipilongo", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Preparación tradicional del Pacífico con raíz de pipilongo y receta artesanal.", image: "img/pipilongo.jpg" },
+  { id: 25, name: "Caigamos Juntos", packagePrice: 28000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Bebida ancestral artesanal del Pacífico elaborada con frutos nativos, cacao y receta tradicional.", image: "img/caigamos-juntos.jpg" },
+  { id: 26, name: "Siete Polvo", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Bebida ancestral artesanal del Pacífico elaborada con ingredientes naturales tradicionales y receta típica.", image: "img/siete-polvo.jpg" },
+  { id: 27, name: "Paracaido", packagePrice: 32000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Bebida ancestral artesanal del Pacífico preparada con frutos nativos, especias dulces y miel.", image: "img/paracaido.jpg" },
+  { id: 28, name: "Tumbacatre", packagePrice: 25000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Bebida tradicional artesanal del Pacífico colombiano preparada con frutos naturales y especias ancestrales.", image: "img/tumbacatre.jpg" },
+  { id: 29, name: "Crema de Café", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Crema artesanal elaborada con café seleccionado y viche del Pacífico colombiano.", image: "img/crema-de-cafe.jpg" },
+  { id: 30, name: "Fuerzas del Pacífico", packagePrice: 28000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Bebida ancestral cremosa del Pacífico preparada con ingredientes naturales y especias tradicionales.", image: "img/fuerzas-del-pacifico.jpg" },
+  { id: 31, name: "Rompe Con Todo", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Bebida ancestral artesanal del Pacífico elaborada con raíces, especias y frutos tradicionales.", image: "img/rompe-con-todo.jpg" },
+  { id: 32, name: "Crema de maní", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Crema artesanal suave elaborada con maní tostado y receta tradicional del Pacífico.", image: "img/crema-de-mani.jpg" },
+  { id: 33, name: "Saca Frío", packagePrice: 30000, line: "bebidas", category: "bebidas", unitLabel: "Presentaciones", isLarge: false, description: "Bebida ancestral macerada con hierbas medicinales aromáticas del Pacífico colombiano.", image: "img/saca-frio.jpg" }
 ];
 
 // =========================================================================
@@ -145,6 +172,8 @@ let currentSearch = "";
 let currentSort = "default";
 let cart = JSON.parse(localStorage.getItem("ftt_cart")) || [];
 let lastWhatsappUrl = "";
+let pendingBeverageProduct = null;
+let selectedBeverageOption = null;
 
 const gridView = document.getElementById("gridView");
 const tableView = document.getElementById("tableView");
@@ -176,7 +205,7 @@ const sendWhatsappInvoiceBtn = document.getElementById("sendWhatsappInvoiceBtn")
 
 function formatCOP(value) {
   if (value === null || value === undefined) return "—";
-  return "$" + value.toLocaleString("es-CO");
+  return "\$" + value.toLocaleString("es-CO");
 }
 
 function getFallbackSVG(name) {
@@ -200,6 +229,131 @@ function showToast(message, duration = 2200) {
 }
 
 // =========================================================================
+// SELECTOR DE TAMAÑO PARA BEBIDAS ANCESTRALES (PEQUEÑA, MEDIANA, GRANDE)
+// =========================================================================
+function ensureSizeModal() {
+  let modal = document.getElementById("beverageSizeModal");
+  if (modal) return modal;
+
+  modal = document.createElement("div");
+  modal.id = "beverageSizeModal";
+  modal.className = "fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4";
+  modal.innerHTML = `
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-amber-800 text-white flex items-center justify-between">
+        <div>
+          <p class="text-[11px] uppercase tracking-wider font-bold text-amber-200">Bebida Ancestral</p>
+          <h3 id="sizeModalTitle" class="text-base font-extrabold">Elige el tamaño</h3>
+        </div>
+        <button id="closeSizeModalBtn" type="button" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex items-center gap-3.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <img id="sizeModalImg" src="" alt="" class="w-16 h-14 rounded-lg object-contain bg-white border border-slate-100 shrink-0" />
+          <div class="min-w-0">
+            <p id="sizeModalDesc" class="text-xs text-slate-600 line-clamp-2"></p>
+            <p id="sizeModalSelectedPrice" class="text-sm font-extrabold text-[#004a99] mt-1"></p>
+          </div>
+        </div>
+
+        <div id="sizeOptionsContainer" class="grid grid-cols-3 gap-2.5"></div>
+
+        <div class="pt-2 flex items-center justify-between gap-3 border-t border-slate-100">
+          <div>
+            <span class="block text-[11px] text-slate-500">Precio seleccionado</span>
+            <span id="sizeModalConfirmPrice" class="text-xl font-extrabold text-[#004a99]"></span>
+          </div>
+          <button id="confirmBeverageSizeBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#004a99] hover:bg-[#003875] text-white font-bold text-sm transition shadow-xs">
+            Agregar al carrito
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  document.getElementById("closeSizeModalBtn").addEventListener("click", closeBeverageSizeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeBeverageSizeModal();
+  });
+  document.getElementById("confirmBeverageSizeBtn").addEventListener("click", () => {
+    if (!pendingBeverageProduct || !selectedBeverageOption) return;
+    addItemToCart({
+      cartKey: `${pendingBeverageProduct.id}-${selectedBeverageOption.key}`,
+      productId: pendingBeverageProduct.id,
+      size: selectedBeverageOption.label,
+      name: `${pendingBeverageProduct.name} (${selectedBeverageOption.label})`,
+      price: selectedBeverageOption.price,
+      image: pendingBeverageProduct.image
+    });
+    closeBeverageSizeModal();
+  });
+
+  return modal;
+}
+
+function selectBeverageOption(optionKey) {
+  if (!pendingBeverageProduct) return;
+  const options = getBeverageSizeOptions(pendingBeverageProduct.packagePrice);
+  const chosen = options.find((o) => o.key === optionKey);
+  if (!chosen) return;
+
+  selectedBeverageOption = chosen;
+  document.getElementById("sizeModalSelectedPrice").textContent = `Tamaño ${chosen.label}: ${formatCOP(chosen.price)}`;
+  document.getElementById("sizeModalConfirmPrice").textContent = formatCOP(chosen.price);
+
+  document.querySelectorAll(".beverage-size-btn").forEach((btn) => {
+    const isSelected = btn.dataset.sizeKey === optionKey;
+    btn.className = isSelected
+      ? "beverage-size-btn p-3 rounded-xl border-2 border-[#004a99] bg-blue-50 text-center transition cursor-pointer"
+      : "beverage-size-btn p-3 rounded-xl border border-slate-200 bg-white hover:border-amber-600 text-center transition cursor-pointer";
+  });
+}
+
+function openBeverageSizeModal(product) {
+  const modal = ensureSizeModal();
+  pendingBeverageProduct = product;
+
+  const options = getBeverageSizeOptions(product.packagePrice);
+  const defaultOption = options.find((o) => o.key === "mediana") || options[0];
+  selectedBeverageOption = defaultOption;
+
+  document.getElementById("sizeModalTitle").textContent = product.name;
+  document.getElementById("sizeModalDesc").textContent = product.description;
+
+  const imgEl = document.getElementById("sizeModalImg");
+  imgEl.src = product.image;
+  imgEl.alt = product.name;
+  imgEl.onerror = () => {
+    imgEl.onerror = null;
+    imgEl.src = getFallbackSVG(product.name);
+  };
+
+  document.getElementById("sizeOptionsContainer").innerHTML = options
+    .map(
+      (opt) => `
+      <button type="button" data-size-key="${opt.key}" onclick="selectBeverageOption('${opt.key}')" class="beverage-size-btn p-3 rounded-xl border border-slate-200 bg-white text-center transition cursor-pointer">
+        <span class="block text-xs font-extrabold text-slate-800">${opt.label}</span>
+        <span class="block text-sm font-extrabold text-[#004a99] mt-1">${formatCOP(opt.price)}</span>
+      </button>
+    `
+    )
+    .join("");
+
+  selectBeverageOption(defaultOption.key);
+  modal.classList.remove("hidden");
+}
+
+function closeBeverageSizeModal() {
+  const modal = document.getElementById("beverageSizeModal");
+  if (modal) modal.classList.add("hidden");
+  pendingBeverageProduct = null;
+  selectedBeverageOption = null;
+}
+
+// =========================================================================
 // FUNCIONES DEL CARRITO DE COMPRAS
 // =========================================================================
 function saveCart() {
@@ -207,449 +361,5 @@ function saveCart() {
   renderCart();
 }
 
-function addToCart(productId) {
-  const product = products.find((p) => p.id === productId);
-  if (!product) return;
-
-  const existingItem = cart.find((item) => item.id === productId);
-  if (existingItem) {
-    existingItem.quantity += 1;
-  } else {
-    cart.push({
-      id: product.id,
-      name: product.name,
-      price: product.packagePrice,
-      image: product.image,
-      quantity: 1
-    });
-  }
-
-  saveCart();
-  showToast(`✓ "${product.name}" agregado al carrito`);
-}
-
-function updateQuantity(productId, delta) {
-  const itemIndex = cart.findIndex((item) => item.id === productId);
-  if (itemIndex === -1) return;
-
-  cart[itemIndex].quantity += delta;
-  if (cart[itemIndex].quantity <= 0) {
-    cart.splice(itemIndex, 1);
-  }
-  saveCart();
-}
-
-function removeFromCart(productId) {
-  cart = cart.filter((item) => item.id !== productId);
-  saveCart();
-}
-
-function openCart() {
-  cartOverlay.classList.remove("hidden");
-  cartDrawer.classList.remove("translate-x-full");
-}
-
-function closeCart() {
-  cartOverlay.classList.add("hidden");
-  cartDrawer.classList.add("translate-x-full");
-}
-
-function renderCart() {
-  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const totalAmount = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-  cartCount.textContent = totalItems;
-  drawerCount.textContent = `${totalItems} ${totalItems === 1 ? "producto" : "productos"}`;
-  cartTotal.textContent = formatCOP(totalAmount);
-
-  if (cart.length === 0) {
-    cartItemsContainer.innerHTML = `
-      <div class="text-center py-12 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
-        <p class="font-bold text-slate-700 mb-1">Tu carrito está vacío</p>
-        <p class="text-xs text-slate-500">Explora el catálogo y haz clic en "Agregar al carrito" en los productos que desees.</p>
-      </div>
-    `;
-    checkoutForm.classList.add("hidden");
-    cartFooter.classList.add("hidden");
-    return;
-  }
-
-  checkoutForm.classList.remove("hidden");
-  cartFooter.classList.remove("hidden");
-
-  cartItemsContainer.innerHTML = cart
-    .map(
-      (item) => `
-      <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200 shadow-2xs">
-        <img
-          src="${item.image}"
-          alt="${item.name}"
-          onerror="this.onerror=null;this.src='${getFallbackSVG(item.name)}';"
-          class="w-16 h-14 rounded-lg object-contain bg-slate-50 border border-slate-100 shrink-0"
-        />
-        <div class="flex-1 min-w-0">
-          <p class="text-sm font-bold text-slate-900 truncate">${item.name}</p>
-          <p class="text-xs font-semibold text-[#004a99]">${formatCOP(item.price)} c/u</p>
-          <div class="flex items-center gap-2 mt-1.5">
-            <button type="button" onclick="updateQuantity(${item.id}, -1)" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 flex items-center justify-center">−</button>
-            <span class="text-xs font-extrabold px-1">${item.quantity}</span>
-            <button type="button" onclick="updateQuantity(${item.id}, 1)" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 flex items-center justify-center">+</button>
-          </div>
-        </div>
-        <div class="text-right">
-          <p class="text-sm font-extrabold text-slate-900">${formatCOP(item.price * item.quantity)}</p>
-          <button type="button" onclick="removeFromCart(${item.id})" class="text-[11px] text-red-500 hover:underline mt-1">Eliminar</button>
-        </div>
-      </div>
-    `
-    )
-    .join("");
-}
-
-// =========================================================================
-// GENERACIÓN DE FACTURA DE RESERVA CONTRA ENTREGA
-// =========================================================================
-function generateInvoice(orderData) {
-  const now = new Date();
-  const invoiceNumber = "FTT-" + String(now.getTime()).slice(-6);
-  const formattedDate = now.toLocaleString("es-CO", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-
-  document.getElementById("invNumber").textContent = invoiceNumber;
-  document.getElementById("invDate").textContent = `Fecha: ${formattedDate}`;
-  document.getElementById("invClientName").textContent = orderData.name;
-  document.getElementById("invClientDoc").textContent = orderData.doc ? `C.C. / NIT: ${orderData.doc}` : "Documento: No registrado";
-  document.getElementById("invClientPhone").textContent = `Tel: ${orderData.phone}`;
-  document.getElementById("invClientAddress").textContent = `${orderData.address} (${orderData.neighborhood})`;
-  document.getElementById("invClientNotes").textContent = orderData.notes ? `Nota: ${orderData.notes}` : "Sin observaciones adicionales";
-  document.getElementById("invTotal").textContent = formatCOP(orderData.total);
-
-  document.getElementById("invItemsBody").innerHTML = orderData.items
-    .map(
-      (item) => `
-      <tr>
-        <td class="py-3 px-4 font-bold text-slate-800">${item.quantity}</td>
-        <td class="py-3 px-4 font-semibold text-slate-900">${item.name}</td>
-        <td class="py-3 px-4 text-right text-slate-600">${formatCOP(item.price)}</td>
-        <td class="py-3 px-4 text-right font-extrabold text-slate-900">${formatCOP(item.price * item.quantity)}</td>
-      </tr>
-    `
-    )
-    .join("");
-
-  const itemsLines = orderData.items
-    .map((item) => `• ${item.quantity}x ${item.name} — ${formatCOP(item.price * item.quantity)}`)
-    .join("\n");
-
-  const whatsappText =
-    `*FACTURA DE RESERVA - FUNDACIÓN TEJIENDO TALENTO*\n` +
-    `*Orden N.º:* ${invoiceNumber}\n` +
-    `*Fecha:* ${formattedDate}\n\n` +
-    `*Cliente:* ${orderData.name}\n` +
-    `*Teléfono:* ${orderData.phone}\n` +
-    `*Dirección:* ${orderData.address} (${orderData.neighborhood})\n` +
-    `*Modalidad:* Pago en Efectivo Contra Entrega\n\n` +
-    `*Productos Reservados:*\n${itemsLines}\n\n` +
-    `*TOTAL A PAGAR CONTRA ENTREGA:* ${formatCOP(orderData.total)}`;
-
-  lastWhatsappUrl = `https://wa.me/${CONFIG_TIENDA.whatsappPedidos}?text=${encodeURIComponent(whatsappText)}`;
-
-  invoiceModal.classList.remove("hidden");
-  return invoiceNumber;
-}
-
-// =========================================================================
-// RENDERIZADO DEL CATÁLOGO DE PRODUCTOS
-// =========================================================================
-function getFilteredProducts() {
-  return products
-    .filter((item) => {
-      if (currentLine !== "all" && item.line !== currentLine) return false;
-
-      const matchesSearch =
-        item.name.toLowerCase().includes(currentSearch.toLowerCase()) ||
-        item.description.toLowerCase().includes(currentSearch.toLowerCase());
-      if (!matchesSearch) return false;
-
-      if (currentFilter === "chorizos") return item.category === "chorizos";
-      if (currentFilter === "cortes") return item.category === "cortes";
-      if (currentFilter === "grande") return item.isLarge === true;
-      if (currentFilter === "bebidas") return item.category === "bebidas";
-      return true;
-    })
-    .sort((a, b) => {
-      if (currentSort === "price-asc") return a.packagePrice - b.packagePrice;
-      if (currentSort === "price-desc") return b.packagePrice - a.packagePrice;
-      if (currentSort === "name-asc") return a.name.localeCompare(b.name, "es");
-      return a.id - b.id;
-    });
-}
-
-function getCategoryBadge(item) {
-  if (item.category === "bebidas") {
-    return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">Bebida Ancestral</span>`;
-  }
-  if (item.category === "chorizos") {
-    return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-[#009ca6]">Chorizos</span>`;
-  }
-  return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#004a99]">Cortes y Especiales</span>`;
-}
-
-function renderCatalog() {
-  const filtered = getFilteredProducts();
-
-  if (filtered.length === 0) {
-    gridView.innerHTML = "";
-    tableBody.innerHTML = "";
-    emptyState.classList.remove("hidden");
-    return;
-  }
-
-  emptyState.classList.add("hidden");
-
-  gridView.innerHTML = filtered
-    .map(
-      (item) => `
-      <article class="product-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between">
-        <div>
-          <div class="product-img-wrapper relative aspect-[4/3] bg-slate-100 overflow-hidden">
-            <img
-              src="${item.image}"
-              alt="${item.name}"
-              loading="lazy"
-              onerror="this.onerror=null;this.src='${getFallbackSVG(item.name)}';"
-              class="w-full h-full object-contain p-1.5"
-            />
-            <div class="absolute top-3 left-3 flex gap-1.5">
-              ${item.isLarge ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#004a99] text-white shadow">Grande</span>` : ""}
-              ${item.line === "bebidas" ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-700 text-white shadow">Ancestral</span>` : ""}
-            </div>
-          </div>
-
-          <div class="p-4">
-            <h3 class="text-base font-bold text-slate-900 mb-1">${item.name}</h3>
-            <p class="text-xs text-slate-500 leading-relaxed line-clamp-2">${item.description}</p>
-          </div>
-        </div>
-
-        <div class="px-4 pb-4 pt-3 border-t border-slate-100 bg-slate-50/70 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase">${item.unitLabel}</span>
-            <span class="text-lg font-extrabold text-[#004a99]">
-              ${formatCOP(item.packagePrice)}
-            </span>
-          </div>
-          <button
-            type="button"
-            onclick="addToCart(${item.id})"
-            class="w-full py-2.5 px-3 rounded-xl bg-[#004a99] hover:bg-[#003875] active:scale-[0.99] text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-2xs"
-          >
-            <span>+ Agregar al carrito</span>
-          </button>
-        </div>
-      </article>
-    `
-    )
-    .join("");
-
-  tableBody.innerHTML = filtered
-    .map(
-      (item) => `
-      <tr class="hover:bg-slate-50 transition">
-        <td class="py-3.5 px-6 font-semibold text-slate-900 flex items-center gap-3">
-          <img
-            src="${item.image}"
-            alt="${item.name}"
-            onerror="this.onerror=null;this.src='${getFallbackSVG(item.name)}';"
-            class="w-12 h-10 rounded-lg object-contain bg-slate-50 border border-slate-200 shrink-0"
-          />
-          <div>
-            <p>${item.name}</p>
-            <p class="text-[11px] text-slate-400 font-normal">${item.unitLabel}</p>
-          </div>
-        </td>
-        <td class="py-3.5 px-6 text-center">
-          ${getCategoryBadge(item)}
-        </td>
-        <td class="py-3.5 px-6 text-right font-extrabold text-[#004a99]">
-          ${formatCOP(item.packagePrice)}
-        </td>
-        <td class="py-3.5 px-6 text-center">
-          <button
-            type="button"
-            onclick="addToCart(${item.id})"
-            class="px-3 py-1.5 rounded-lg bg-[#004a99] hover:bg-[#003875] text-white font-bold text-xs transition"
-          >
-            + Agregar
-          </button>
-        </td>
-      </tr>
-    `
-    )
-    .join("");
-}
-
-// =========================================================================
-// EVENTOS E INICIALIZACIÓN
-// =========================================================================
-document.addEventListener("DOMContentLoaded", () => {
-  // Pestañas superiores (Todo / Carnes y Embutidos / Bebidas Ancestrales)
-  document.querySelectorAll(".line-tab").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      document.querySelectorAll(".line-tab").forEach((t) => {
-        t.classList.remove("bg-white", "text-[#004a99]", "shadow-sm", "active", "font-extrabold");
-        t.classList.add("bg-white/15", "text-white", "font-bold");
-      });
-      tab.classList.remove("bg-white/15", "text-white", "font-bold");
-      tab.classList.add("bg-white", "text-[#004a99]", "shadow-sm", "active", "font-extrabold");
-      currentLine = tab.dataset.line;
-
-      // Reiniciar subfiltro a "all" para evitar combinaciones vacías
-      currentFilter = "all";
-      document.querySelectorAll(".filter-btn").forEach((b) => {
-        if (b.dataset.filter === "bebidas") {
-          b.classList.remove("bg-amber-700", "text-white", "active");
-          b.classList.add("bg-amber-50", "text-amber-900");
-        } else {
-          b.classList.remove("bg-[#004a99]", "text-white", "active");
-          b.classList.add("bg-slate-100", "text-slate-700");
-        }
-      });
-      const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
-      allBtn.classList.remove("bg-slate-100", "text-slate-700");
-      allBtn.classList.add("bg-[#004a99]", "text-white", "active");
-
-      renderCatalog();
-    });
-  });
-
-  // Botones de subfiltro
-  document.querySelectorAll(".filter-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".filter-btn").forEach((b) => {
-        if (b.dataset.filter === "bebidas") {
-          b.classList.remove("bg-amber-700", "text-white", "active");
-          b.classList.add("bg-amber-50", "text-amber-900");
-        } else {
-          b.classList.remove("bg-[#004a99]", "text-white", "active");
-          b.classList.add("bg-slate-100", "text-slate-700");
-        }
-      });
-
-      if (btn.dataset.filter === "bebidas") {
-        btn.classList.remove("bg-amber-50", "text-amber-900");
-        btn.classList.add("bg-amber-700", "text-white", "active");
-      } else {
-        btn.classList.remove("bg-slate-100", "text-slate-700");
-        btn.classList.add("bg-[#004a99]", "text-white", "active");
-      }
-
-      currentFilter = btn.dataset.filter;
-      renderCatalog();
-    });
-  });
-
-  searchInput.addEventListener("input", (e) => {
-    currentSearch = e.target.value;
-    renderCatalog();
-  });
-
-  sortSelect.addEventListener("change", (e) => {
-    currentSort = e.target.value;
-    renderCatalog();
-  });
-
-  btnGridView.addEventListener("click", () => {
-    gridView.classList.remove("hidden");
-    tableView.classList.add("hidden");
-    btnGridView.classList.add("bg-white", "text-[#004a99]", "shadow-sm");
-    btnGridView.classList.remove("text-slate-600");
-    btnTableView.classList.remove("bg-white", "text-[#004a99]", "shadow-sm");
-    btnTableView.classList.add("text-slate-600");
-  });
-
-  btnTableView.addEventListener("click", () => {
-    tableView.classList.remove("hidden");
-    gridView.classList.add("hidden");
-    btnTableView.classList.add("bg-white", "text-[#004a99]", "shadow-sm");
-    btnTableView.classList.remove("text-slate-600");
-    btnGridView.classList.remove("bg-white", "text-[#004a99]", "shadow-sm");
-    btnGridView.classList.add("text-slate-600");
-  });
-
-  openCartBtn.addEventListener("click", openCart);
-  closeCartBtn.addEventListener("click", closeCart);
-  cartOverlay.addEventListener("click", closeCart);
-
-  checkoutForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (cart.length === 0) return;
-
-    const orderData = {
-      name: document.getElementById("customerName").value.trim(),
-      doc: document.getElementById("customerDoc").value.trim(),
-      phone: document.getElementById("customerPhone").value.trim(),
-      neighborhood: document.getElementById("customerNeighborhood").value.trim(),
-      address: document.getElementById("customerAddress").value.trim(),
-      notes: document.getElementById("customerNotes").value.trim(),
-      items: [...cart],
-      total: cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
-    };
-
-    const invoiceNumber = generateInvoice(orderData);
-
-    // Guardar el pedido en la base de datos (en segundo plano; la factura ya se mostró)
-    if (dbEnabled) {
-      saveOrderToDB({ ...orderData, invoiceNumber }).then((result) => {
-        if (result !== true) showToast(`⚠ Pedido no guardado en línea: ${result}. Envíalo por WhatsApp para confirmarlo.`, 9000);
-      });
-    }
-
-    cart = [];
-    saveCart();
-    checkoutForm.reset();
-    closeCart();
-  });
-
-  closeInvoiceBtn.addEventListener("click", () => {
-    invoiceModal.classList.add("hidden");
-  });
-
-  printInvoiceBtn.addEventListener("click", () => {
-    window.print();
-  });
-
-  sendWhatsappInvoiceBtn.addEventListener("click", () => {
-    if (lastWhatsappUrl) {
-      window.open(lastWhatsappUrl, "_blank");
-    }
-  });
-
-  renderCatalog();
-  renderCart();
-  updateLineCounts();
-
-  // Con la base de datos activa, reemplaza el catálogo local por el de la nube
-  loadProductsFromDB().then((dbProducts) => {
-    if (!dbProducts) return;
-    products = dbProducts;
-    renderCatalog();
-    updateLineCounts();
-  });
-});
-
-// Actualiza los contadores de las pestañas según el catálogo real
-function updateLineCounts() {
-  const total = products.length;
-  const carnes = products.filter((p) => p.line === "carnes").length;
-  const bebidas = products.filter((p) => p.line === "bebidas").length;
-  const labels = { all: `Todo el Catálogo (${total})`, carnes: `Carnes y Embutidos (${carnes})`, bebidas: `Bebidas Ancestrales (${bebidas})` };
-  document.querySelectorAll(".line-tab").forEach((tab) => {
-    if (labels[tab.dataset.line]) tab.textContent = labels[tab.dataset.line];
-  });
-}
+function addItemToCart({ cartKey, productId, size = null, name, price, image }) {
+  const key
