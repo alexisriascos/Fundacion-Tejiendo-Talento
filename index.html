@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tienda Oficial | Fundación Tejiendo Talento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Encabezado Institucional con Carrito -->
+  <header class="bg-white sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <img
+          src="img/logo.jpg"
+          alt="Logo Fundación Tejiendo Talento"
+          class="h-20 sm:h-24 w-auto object-contain shrink-0"
+        />
+        <div class="border-l-2 border-slate-200 pl-4">
+          <p class="font-display text-base sm:text-xl font-extrabold text-[#004a99] leading-snug">
+            Fundación Tejiendo Talento
+          </p>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Carnes, Embutidos y Bebidas Ancestrales · Contra Entrega
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Botones de Vista -->
+        <div class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button id="btnGridView" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#004a99] shadow-sm transition">
+            Tarjetas
+          </button>
+          <button id="btnTableView" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+            Lista
+          </button>
+        </div>
+
+        <!-- Botón Carrito de Compras -->
+        <button
+          id="openCartBtn"
+          type="button"
+          class="relative flex items-center gap-2 bg-[#004a99] hover:bg-[#003875] text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <span>Mi Carrito</span>
+          <span
+            id="cartCount"
+            class="bg-[#00a651] text-white text-xs font-extrabold px-2 py-0.5 rounded-full"
+          >
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+    <div class="banda-tejido" aria-hidden="true"></div>
+  </header>
+
+  <!-- Banner Promocional -->
+  <section class="hero-pacifico relative overflow-hidden text-white">
+    <!-- Paisaje: sol, palma y olas -->
+    <svg class="absolute inset-0 w-full h-full" viewBox="0 0 1440 460" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="brilloSol">
+          <stop offset="0" stop-color="#F2B632" stop-opacity=".5" />
+          <stop offset="1" stop-color="#F2B632" stop-opacity="0" />
+        </radialGradient>
+
+        <!-- Una fronda: nervadura central con hojitas a ambos lados -->
+        <g id="fronda">
+          <path d="M0 0Q80 -50 170 10" fill="none" stroke-width="3.5" stroke-linecap="round" />
+          <path fill="none" stroke-width="2.3" stroke-linecap="round" d="
+            M8 -4.7l8.1 16.2M8 -4.7l5.5 -8
+            M16.1 -8.9l10.8 21.6M16.1 -8.9l7.7 -11.2
+            M24.2 -12.5l11.7 23.4M24.2 -12.5l8.5 -12.4
+            M32.4 -15.6l12.6 25.2M32.4 -15.6l9.4 -13.6
+            M40.6 -18.1l13 26.1M40.6 -18.1l9.6 -14
+            M48.9 -20.1l13.5 27M48.9 -20.1l9.9 -14.4
+            M57.2 -21.5l13.5 27M57.2 -21.5l9.9 -14.4
+            M65.6 -22.4l13.5 27M65.6 -22.4l9.9 -14.4
+            M74 -22.7l13 26.1M74 -22.7l9.6 -14
+            M82.5 -22.5l12.6 25.2M82.5 -22.5l9.4 -13.6
+            M91 -21.7l12.2 24.3M91 -21.7l9.1 -13.2
+            M99.6 -20.4l11.7 23.4M99.6 -20.4l8.8 -12.8
+            M108.2 -18.5l11 22.1M108.2 -18.5l8.3 -12
+            M116.9 -16.1l10.4 20.7M116.9 -16.1l7.7 -11.2
+            M125.6 -13.1l9.5 18.9M125.6 -13.1l6.9 -10
+            M134.4 -9.6l8.6 17.1M134.4 -9.6l6.1 -8.8
+            M143.2 -5.5l7.4 14.9M143.2 -5.5l5.2 -7.6
+            M152.1 -.9l6.3 12.6M152.1 -.9l4.4 -6.4
+            M161 4.3l5 9.9M161 4.3l3.6 -5.2
+            M170 10l3.6 7.2M170 10l2.8 -4" />
+        </g>
+
+        <!-- Palma completa: tronco, anillos, copa y cocos -->
+        <g id="palma" fill="#062A21" stroke="#062A21">
+          <path d="M1290 470C1280 380 1284 250 1266 134L1282 134C1298 250 1292 380 1312 470Z" stroke="none" />
+          <g fill="none" stroke="#3C7A5E" stroke-width="1.6" stroke-linecap="round" opacity=".55">
+            <path d="M1288.4 420q8.5 5 17 0" />
+            <path d="M1285.6 380q8.2 5 16.4 0" />
+            <path d="M1282.7 340q7.9 5 15.8 0" />
+            <path d="M1279.9 300q7.5 5 15 0" />
+            <path d="M1277 260q7.2 5 14.3 0" />
+            <path d="M1274.1 220q6.8 5 13.6 0" />
+            <path d="M1271.3 180q6.4 5 12.8 0" />
+          </g>
+          <g transform="translate(1274 134)" fill="none">
+            <use href="#fronda" transform="rotate(20) scale(.95)" />
+            <use href="#fronda" transform="scale(-1 1) rotate(25) scale(.95)" />
+            <use href="#fronda" transform="rotate(-10) scale(1.1)" />
+            <use href="#fronda" transform="scale(-1 1) rotate(-5) scale(1.1)" />
+            <use href="#fronda" transform="rotate(-35) scale(1.05)" />
+            <use href="#fronda" transform="scale(-1 1) rotate(-30)" />
+            <use href="#fronda" transform="rotate(-62) scale(.85)" />
+            <use href="#fronda" transform="scale(-1 1) rotate(-60) scale(.85)" />
+            <use href="#fronda" transform="rotate(-88) scale(.7)" />
+            <use href="#fronda" transform="scale(-1 1) rotate(-82) scale(.65)" />
+          </g>
+          <circle cx="1268" cy="143" r="5.5" stroke="none" />
+          <circle cx="1279" cy="145" r="5.5" stroke="none" />
+          <circle cx="1274" cy="150" r="5" stroke="none" />
+        </g>
+      </defs>
+
+      <circle cx="1120" cy="250" r="200" fill="url(#brilloSol)" />
+      <circle cx="1120" cy="250" r="60" fill="#F2B632" opacity=".9" />
+
+      <!-- Palma lejana (más pequeña y tenue) -->
+      <use href="#palma" transform="translate(234 131.6) scale(.72)" opacity=".35" />
+      <!-- Palma principal -->
+      <use href="#palma" opacity=".6" />
+    </svg>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24 sm:pt-12 sm:pb-28">
+      <div class="max-w-3xl">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-sm font-semibold mb-3">
+          Sabores y Tradición del Pacífico
+        </span>
+        <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight mb-3">
+          Nuestros Productos y Precios
+        </h1>
+        <p class="text-emerald-50 text-sm sm:text-base leading-relaxed">
+          Explora nuestras líneas de embutidos artesanales, cortes ahumados y bebidas ancestrales. Reserva tu pedido y paga en efectivo contra entrega.
+        </p>
+      </div>
+
+      <!-- Pestañas Principales de Línea de Producto -->
+      <div class="mt-6 flex flex-wrap gap-2.5" id="mainLineTabs">
+        <button type="button" data-line="all" class="line-tab active px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-[#004a99] shadow-sm transition">
+          Todo el Catálogo (22)
+        </button>
+        <button type="button" data-line="carnes" class="line-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white transition">
+          Carnes y Embutidos (17)
+        </button>
+        <button type="button" data-line="bebidas" class="line-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white/15 hover:bg-white/25 text-white transition">
+          Bebidas Ancestrales (5)
+        </button>
+      </div>
+    </div>
+
+    <!-- Olas -->
+    <svg class="absolute bottom-0 left-0 w-full h-12 sm:h-16" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+      <path class="ola" d="M-60 40C120 10 300 70 480 40S840 10 1020 40S1320 70 1500 38V80H-60Z" fill="#0E8C8C" opacity=".5" />
+      <path d="M0 56C200 30 380 78 600 54S1000 28 1200 54S1360 70 1440 52V80H0Z" fill="#EEF4F0" />
+    </svg>
+  </section>
+
+  <!-- Barra de Búsqueda y Filtros -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 mb-8 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
+      <div class="relative flex-1">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Buscar chorizo, costilla, viche, arrechón, tomaseca..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#009ca6] focus:border-transparent text-sm"
+        />
+        <svg class="w-5 h-5 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2" id="filterButtons">
+        <button type="button" data-filter="all" class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#004a99] text-white transition">
+          Todos
+        </button>
+        <button type="button" data-filter="chorizos" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Chorizos
+        </button>
+        <button type="button" data-filter="cortes" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Cortes y Especiales
+        </button>
+        <button type="button" data-filter="grande" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Tamaño Grande
+        </button>
+        <button type="button" data-filter="bebidas" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition">
+          Bebidas Ancestrales
+        </button>
+      </div>
+
+      <div>
+        <select id="sortSelect" class="w-full lg:w-auto px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#009ca6]">
+          <option value="default">Orden original</option>
+          <option value="price-asc">Precio: menor a mayor</option>
+          <option value="price-desc">Precio: mayor a menor</option>
+          <option value="name-asc">Nombre: A - Z</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Vista Cuadrícula de Tarjetas -->
+    <div id="gridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+    <!-- Vista Tabla de Precios -->
+    <div id="tableView" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-[#004a99] text-white text-xs uppercase tracking-wider">
+              <th class="py-4 px-6 font-bold">Producto</th>
+              <th class="py-4 px-6 font-bold text-center">Categoría</th>
+              <th class="py-4 px-6 font-bold text-right">Precio</th>
+              <th class="py-4 px-6 font-bold text-center">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-200 text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Estado Vacío -->
+    <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200">
+      <p class="text-lg font-bold text-slate-700 mb-1">No se encontraron productos</p>
+      <p class="text-sm text-slate-500">Intenta con otro término de búsqueda o cambia los filtros seleccionados.</p>
+    </div>
+  </main>
+
+  <!-- Pie de Página -->
+  <footer class="mt-12 bg-[#0D4A3A] text-emerald-50">
+    <div class="banda-tejido" aria-hidden="true"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <div class="flex items-center gap-3">
+        <span class="w-3 h-3 rounded-full bg-[#F2B632]"></span>
+        <span class="font-display font-bold text-white">Fundación Tejiendo Talento</span>
+      </div>
+      <p class="text-emerald-100">Reserva en línea y paga en efectivo contra entrega. Precios en pesos colombianos (COP).</p>
+    </div>
+  </footer>
+
+  <!-- Fondo Oscuro del Drawer del Carrito -->
+  <div id="cartOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+
+  <!-- Panel Lateral Desplegable: Carrito + Reserva Contra Entrega -->
+  <aside
+    id="cartDrawer"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col"
+  >
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div class="flex items-center gap-2">
+        <h2 class="font-display text-lg font-extrabold text-[#004a99]">Tu Carrito de Reserva</h2>
+        <span id="drawerCount" class="text-xs font-bold bg-[#009ca6]/15 text-[#009ca6] px-2.5 py-0.5 rounded-full">0 productos</span>
+      </div>
+      <button id="closeCartBtn" type="button" class="p-2 rounded-lg text-slate-500 hover:bg-slate-200 transition">
+        ✕
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-6">
+      <div id="cartItemsContainer" class="space-y-3"></div>
+
+      <form id="checkoutForm" class="hidden space-y-4 pt-4 border-t border-slate-200">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+          <p class="font-extrabold">Modalidad: Pago en Efectivo Contra Entrega</p>
+          <p class="mt-0.5">Al confirmar se generará tu factura de reserva y pagarás únicamente al recibir tu pedido.</p>
+        </div>
+
+        <h3 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide">Datos para la Factura y Entrega</h3>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre completo del cliente *</label>
+          <input type="text" id="customerName" required placeholder="Ej. María Fernanda Pérez" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#009ca6] focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cédula / NIT (opcional)</label>
+            <input type="text" id="customerDoc" placeholder="Ej. 1.111.222.333" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#009ca6] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Teléfono / WhatsApp *</label>
+            <input type="tel" id="customerPhone" required placeholder="Ej. 318 768 4197" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#009ca6] focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Barrio / Ciudad *</label>
+          <input type="text" id="customerNeighborhood" required placeholder="Ej. Buenaventura / Centro" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#009ca6] focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Dirección exacta de entrega *</label>
+          <input type="text" id="customerAddress" required placeholder="Calle, carrera, número de casa o referencia" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#009ca6] focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Observaciones (opcional)</label>
+          <input type="text" id="customerNotes" placeholder="Ej. Entregar después de las 2:00 p.m." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#009ca6] focus:outline-none" />
+        </div>
+      </form>
+    </div>
+
+    <div id="cartFooter" class="hidden p-5 border-t border-slate-200 bg-slate-50 space-y-3">
+      <div class="flex items-center justify-between text-base font-extrabold text-slate-900">
+        <span>Total Contra Entrega:</span>
+        <span id="cartTotal" class="text-xl text-[#004a99]">$0</span>
+      </div>
+      <button
+        type="submit"
+        form="checkoutForm"
+        class="w-full py-3.5 px-4 rounded-xl bg-[#00a651] hover:bg-[#008c44] text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2"
+      >
+        <span>Confirmar Reserva y Generar Factura</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal de Factura Generada -->
+  <div id="invoiceModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+      <div id="invoicePrintArea" class="p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+          <div class="flex items-center gap-3">
+            <img src="img/logo.jpg" alt="Logo Fundación Tejiendo Talento" class="h-16 w-auto object-contain" />
+            <div>
+              <h2 class="font-display text-lg font-extrabold text-[#004a99]">Fundación Tejiendo Talento</h2>
+              <p class="text-xs text-slate-500">Comprobante de Reserva · Pago Contra Entrega</p>
+            </div>
+          </div>
+          <div class="sm:text-right">
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase">
+              Reserva Confirmada
+            </span>
+            <p class="text-sm font-extrabold text-slate-800 mt-1">Orden N.º <span id="invNumber">FTT-0001</span></p>
+            <p class="text-xs text-slate-500" id="invDate">Fecha: --/--/----</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+          <div>
+            <p class="font-bold text-slate-500 uppercase mb-1">Datos del Cliente</p>
+            <p class="font-extrabold text-slate-900 text-sm" id="invClientName">—</p>
+            <p class="text-slate-600" id="invClientDoc">—</p>
+            <p class="text-slate-600" id="invClientPhone">—</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-500 uppercase mb-1">Dirección de Entrega</p>
+            <p class="font-semibold text-slate-800" id="invClientAddress">—</p>
+            <p class="text-slate-600 mt-1" id="invClientNotes">—</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-[#004a99] text-white text-xs uppercase">
+                <th class="py-2.5 px-4 font-bold">Cant.</th>
+                <th class="py-2.5 px-4 font-bold">Producto</th>
+                <th class="py-2.5 px-4 font-bold text-right">Valor Unit.</th>
+                <th class="py-2.5 px-4 font-bold text-right">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="invItemsBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-slate-200">
+          <div class="text-xs text-slate-600">
+            <p class="font-bold text-slate-800">Forma de pago: Efectivo Contra Entrega</p>
+            <p>Presenta este comprobante al momento de recibir tu pedido.</p>
+          </div>
+          <div class="bg-[#004a99]/5 px-5 py-3 rounded-xl border border-[#004a99]/20 text-right">
+            <p class="text-xs font-bold text-slate-500 uppercase">Total a Pagar al Recibir</p>
+            <p class="text-2xl font-extrabold text-[#004a99]" id="invTotal">$0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-100 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+        <button id="closeInvoiceBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-50 transition">
+          Cerrar y Seguir Comprando
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="printInvoiceBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#004a99] hover:bg-[#003875] text-white font-bold text-xs sm:text-sm transition">
+            Imprimir / Guardar PDF
+          </button>
+          <button id="sendWhatsappInvoiceBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#00a651] hover:bg-[#008c44] text-white font-bold text-xs sm:text-sm transition">
+            Enviar Orden por WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación Toast -->
+  <div
+    id="toastNotification"
+    class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50"
+  >
+    Producto agregado al carrito
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

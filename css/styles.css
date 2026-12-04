@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Tema Pacífico colombiano
+   ========================================================================== */
+:root {
+  --mar: #0B4F6C;
+  --mar-oscuro: #083B52;
+  --marea: #0E8C8C;
+  --selva: #1E7B4A;
+  --selva-oscura: #0D4A3A;
+  --sol: #F2B632;
+  --chontaduro: #B4531A;
+  --niebla: #EEF4F0;
+  --borde: #D3E2DA;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  /* Rombos de cestería y tejido del Pacífico */
+  --tejido: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Crect width='24' height='12' fill='%230B4F6C'/%3E%3Cpath d='M12 0l12 6-12 6L0 6z' fill='%23F2B632'/%3E%3Cpath d='M12 3l6 3-6 3-6-3z' fill='%23B4531A'/%3E%3C/svg%3E");
+}
+
+html body {
+  background-color: var(--niebla);
+  color: #1F2D2A;
+  font-family: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html body .font-display,
+.product-card h3 {
+  font-family: var(--display);
+}
+
+/* Franja de tejido */
+.banda-tejido {
+  height: 10px;
+  background: var(--tejido) repeat-x;
+  background-size: 20px 10px;
+}
+
+/* Portada */
+.hero-pacifico {
+  background: linear-gradient(120deg, #0D4A3A 0%, #0B5670 58%, #0E8C8C 100%);
+}
+
+.hero-pacifico .ola {
+  animation: oleaje 16s ease-in-out infinite alternate;
+}
+
+@keyframes oleaje {
+  from { transform: translateX(-30px); }
+  to   { transform: translateX(30px); }
+}
+
+/* --------------------------------------------------------------------------
+   Capa de colores: cambia los colores que app.js genera con clases de Tailwind
+   (azul #004a99, verde #00a651, etc.) sin tocar app.js
+   -------------------------------------------------------------------------- */
+html body [class~="bg-[#004a99]"] { background-color: var(--mar); }
+html body [class~="hover:bg-[#003875]"]:hover { background-color: var(--mar-oscuro); }
+html body [class~="text-[#004a99]"] { color: var(--mar); }
+html body [class~="bg-[#00a651]"] { background-color: var(--selva); }
+html body [class~="hover:bg-[#008c44]"]:hover { background-color: var(--selva-oscura); }
+html body [class~="bg-[#004a99]/5"] { background-color: rgba(11, 79, 108, 0.06); }
+html body [class~="border-[#004a99]/20"] { border-color: rgba(11, 79, 108, 0.2); }
+html body .bg-amber-700 { background-color: var(--chontaduro); }
+html body .bg-blue-50 { background-color: #E4F0F3; }
+html body .bg-teal-50 { background-color: #E2F3EF; }
+html body .bg-slate-50 { background-color: #F2F7F4; }
+html body .border-slate-200 { border-color: var(--borde); }
+html body #toastNotification { background-color: var(--selva-oscura); }
+
+/* Tarjetas de producto */
+.product-card {
+  position: relative;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.product-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: var(--tejido) repeat-x;
+  background-size: 12px 6px;
+  z-index: 2;
+}
+
+html body .product-card .product-img-wrapper {
+  background-color: #F4F0E4;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px -8px rgba(11, 79, 108, 0.2);
+}
+
+.product-img-wrapper img {
+  transition: transform 0.35s ease;
+}
+
+.product-card:hover .product-img-wrapper img {
+  transform: scale(1.04);
+}
+
+/* Foco visible para teclado */
+html body :focus-visible {
+  outline: 3px solid var(--marea);
+  outline-offset: 2px;
+}
+
+html body .hero-pacifico :focus-visible {
+  outline-color: var(--sol);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-pacifico .ola { animation: none; }
+  .product-card,
+  .product-img-wrapper img { transition: none; }
+}
+
+/* Estilos limpios al imprimir o guardar la factura como PDF */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #invoiceModal,
+  #invoicePrintArea,
+  #invoicePrintArea * {
+    visibility: visible;
+  }
+  #invoiceModal {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

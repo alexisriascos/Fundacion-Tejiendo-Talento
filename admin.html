@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Administrador | Fundación Tejiendo Talento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Encabezado -->
+  <header class="bg-white sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="img/logo.jpg" alt="Logo" class="h-12 sm:h-16 w-auto object-contain shrink-0" />
+        <div class="border-l-2 border-slate-200 pl-3">
+          <p class="font-display text-base sm:text-lg font-extrabold text-[#004a99] leading-snug">Panel de Administrador</p>
+          <p class="text-xs text-slate-500">Pedidos de la tienda · Fundación Tejiendo Talento</p>
+        </div>
+      </div>
+      <div id="sessionBox" class="hidden flex items-center gap-3">
+        <span id="adminEmail" class="hidden sm:inline text-xs text-slate-500"></span>
+        <button id="logoutBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 transition">Cerrar sesión</button>
+      </div>
+    </div>
+    <div class="banda-tejido" aria-hidden="true"></div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- ===================== INICIO DE SESIÓN ===================== -->
+    <section id="loginView" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+      <h1 class="font-display text-2xl font-extrabold text-[#004a99] mb-1">Iniciar sesión</h1>
+      <p class="text-sm text-slate-500 mb-5">Solo para el administrador de la tienda.</p>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="loginEmail" class="block text-xs font-semibold text-slate-600 mb-1">Correo</label>
+          <input type="email" id="loginEmail" required autocomplete="username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#009ca6] focus:outline-none" />
+        </div>
+        <div>
+          <label for="loginPassword" class="block text-xs font-semibold text-slate-600 mb-1">Contraseña</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#009ca6] focus:outline-none" />
+        </div>
+        <p id="loginError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+        <button id="loginBtn" type="submit" class="w-full py-3 rounded-xl bg-[#004a99] hover:bg-[#003875] text-white font-extrabold text-sm transition">Entrar</button>
+      </form>
+    </section>
+
+    <!-- ===================== PANEL DE PEDIDOS ===================== -->
+    <section id="dashView" class="hidden space-y-6">
+
+      <!-- Resumen -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Pedidos pendientes</p>
+          <p id="sumPending" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Por cobrar (pendientes)</p>
+          <p id="sumPendingAmount" class="text-2xl font-extrabold text-[#004a99] mt-1">$0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Entregados</p>
+          <p id="sumDelivered" class="text-2xl font-extrabold text-[#00a651] mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Total de pedidos</p>
+          <p id="sumTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
+        <input type="text" id="searchBox" placeholder="Buscar por cliente, teléfono, barrio o N.º de factura..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#009ca6]" />
+        <div id="statusFilters" class="flex flex-wrap gap-2"></div>
+        <div class="flex gap-2">
+          <button id="refreshBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition">Actualizar</button>
+          <button id="csvBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#00a651] hover:bg-[#008c44] text-white font-bold text-xs sm:text-sm transition">Descargar Excel (CSV)</button>
+        </div>
+      </div>
+
+      <p id="loadInfo" class="text-xs text-slate-500"></p>
+
+      <!-- Lista de pedidos -->
+      <div id="ordersList" class="space-y-4"></div>
+
+      <div id="emptyOrders" class="hidden text-center py-14 bg-white rounded-2xl border border-slate-200">
+        <p class="text-lg font-bold text-slate-700 mb-1">No hay pedidos para mostrar</p>
+        <p class="text-sm text-slate-500 max-w-md mx-auto">Si ya hiciste pedidos de prueba y no aparecen, revisa que hayas ejecutado el archivo <b>admin.sql</b> en Supabase y que entraste con el correo del administrador.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50"></div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
