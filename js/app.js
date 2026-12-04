@@ -852,3 +852,177 @@ function updateLineCounts() {
     if (labels[tab.dataset.line]) tab.textContent = labels[tab.dataset.line];
   });
 }
+// =========================================================================
+// SEGUIMIENTO DE PEDIDOS POR NÚMERO DE ORDEN
+// =========================================================================
+const TRACKING_STEPS = [
+  { key: "pendiente", label: "Recibido", desc: "Pedido registrado y pendiente de confirmación." },
+  { key: "preparando", label: "En preparación", desc: "Estamos alistando tus productos." },
+  { key: "en_camino", label: "En camino", desc: "El pedido va en ruta hacia tu dirección." },
+  { key: "entregado", label: "Entregado", desc: "Pedido entregado satisfactoriamente." }
+];
+
+function ensureTrackOrderModal() {
+  let modal = document.getElementById("trackOrderModal");
+  if (modal) return modal;
+
+  modal = document.createElement("div");
+  modal.id = "trackOrderModal";
+  modal.style.cssText =
+    "position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,0.65);padding:16px;";
+
+  modal.innerHTML = `
+    <div style="background:#fff;border-radius:18px;max-width:480px;width:100%;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.25);border:1px solid #e2e8f0;">
+      <div style="background:#004a99;color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#bfdbfe;">Fundación Tejiendo Talento</div>
+          <div style="font-size:16px;font-weight:800;">Seguimiento de pedido</div>
+        </div>
+        <button id="trackModalClose" type="button" style="background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;width:30px;height:30px;font-weight:700;cursor:pointer;">✕</button>
+      </div>
+
+      <form id="trackOrderForm" style="padding:18px;display:grid;gap:10px;">
+        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px;">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Número de orden</label>
+            <input id="trackInvoiceInput" type="text" required placeholder="Ej. FTT-123456" style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;text-transform:uppercase;" />
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">Últimos 4 dígitos cel.</label>
+            <input id="trackPhoneInput" type="text" maxlength="4" placeholder="Ej. 1397" style="width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;" />
+          </div>
+        </div>
+
+        <button id="trackSubmitBtn" type="submit" style="background:#004a99;color:#fff;border:none;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;">
+          Consultar estado
+        </button>
+
+        <div id="trackResultBox" style="margin-top:6px;"></div>
+      </form>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  document.getElementById("trackModalClose").addEventListener("click", closeTrackOrderModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeTrackOrderModal();
+  });
+
+  document.getElementById("trackOrderForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const invoiceVal = document.getElementById("trackInvoiceInput").value.trim();
+    const phoneLast4Val = document.getElementById("trackPhoneInput").value.trim();
+    if (!invoiceVal) return;
+
+    await lookupOrderStatus(invoiceVal, phoneLast4Val);
+  });
+
+  return modal;
+}
+
+function openTrackOrderModal(prefillInvoice = "") {
+  const modal = ensureTrackOrderModal();
+  const input = document.getElementById("trackInvoiceInput");
+  if (prefillInvoice && input) {
+    input.value = prefillInvoice;
+  }
+  modal.style.display = "flex";
+  if (prefillInvoice) {
+    lookupOrderStatus(prefillInvoice, "");
+  }
+}
+
+function closeTrackOrderModal() {
+  const modal = document.getElementById("trackOrderModal");
+  if (modal) modal.style.display = "none";
+}
+
+function renderTrackingTimeline(orderRow) {
+  const currentKey = String(orderRow.status || "pendiente").toLowerCase();
+  const currentIndex = Math.max(0, TRACKING_STEPS.findIndex((s) => s.key === currentKey));
+  const currentStep = TRACKING_STEPS[currentIndex] || TRACKING_STEPS[0];
+
+  const stepsHtml = TRACKING_STEPS.map((step, idx) => {
+    const done = idx <= currentIndex;
+    const isCurrent = idx === currentIndex;
+    return `
+      <div style="display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:10px;background:${isCurrent ? "#eff6ff" : "#f8fafc"};border:1px solid ${isCurrent ? "#93c5fd" : "#e2e8f0"};">
+        <span style="width:20px;height:20px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;background:${done ? "#004a99" : "#cbd5e1"};flex-shrink:0;margin-top:1px;">
+          ${done ? "✓" : idx + 1}
+        </span>
+        <div>
+          <div style="font-size:12px;font-weight:800;color:#0f172a;">${step.label}</div>
+          <div style="font-size:11px;color:#475569;">${step.desc}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const parsedItems = Array.isArray(orderRow.items) ? orderRow.items : [];
+  const itemsListHtml = parsedItems
+    .map((it) => `<li style="font-size:12px;color:#334155;">${it.quantity || 1}x ${it.name}</li>`)
+    .join("");
+
+  return `
+    <div style="border:1px solid #e2e8f0;border-radius:14px;padding:14px;background:#fff;display:grid;gap:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <div style="font-size:12px;color:#64748b;">Orden <strong>${orderRow.invoice_number}</strong></div>
+          <div style="font-size:14px;font-weight:800;color:#004a99;">Estado actual: ${currentStep.label}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:#64748b;">Total</div>
+          <div style="font-size:14px;font-weight:800;color:#0f172a;">${typeof formatCOP === "function" ? formatCOP(orderRow.total) : "$" + Number(orderRow.total || 0).toLocaleString("es-CO")}</div>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:6px;">${stepsHtml}</div>
+
+      ${itemsListHtml ? `<div style="padding-top:8px;border-top:1px solid #f1f5f9;"><div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:4px;">Productos del pedido:</div><ul style="margin:0;padding-left:18px;display:grid;gap:2px;">${itemsListHtml}</ul></div>` : ""}
+    </div>
+  `;
+}
+
+async function lookupOrderStatus(invoiceNumber, phoneLast4) {
+  const resultBox = document.getElementById("trackResultBox");
+  const submitBtn = document.getElementById("trackSubmitBtn");
+  if (!resultBox || !submitBtn) return;
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Consultando...";
+  resultBox.innerHTML = `<p style="font-size:12px;color:#64748b;margin:0;">Buscando orden en el sistema...</p>`;
+
+  try {
+    if (!dbEnabled) {
+      resultBox.innerHTML = `<p style="font-size:12px;color:#b45309;background:#fffbeb;padding:10px;border-radius:10px;margin:0;">La base de datos en línea no está activa. Escríbenos por WhatsApp con tu número de orden para consultar su estado.</p>`;
+      return;
+    }
+
+    const res = await dbFetch("rpc/get_order_tracking", {
+      method: "POST",
+      body: JSON.stringify({
+        p_invoice_number: invoiceNumber,
+        p_phone_last4: phoneLast4 || null
+      })
+    });
+
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length === 0) {
+      resultBox.innerHTML = `<p style="font-size:12px;color:#b91c1c;background:#fef2f2;padding:10px;border-radius:10px;margin:0;">No encontramos una orden con ese número (o los últimos 4 dígitos del teléfono no coinciden). Verifica el código o consúltalo por WhatsApp.</p>`;
+      return;
+    }
+
+    resultBox.innerHTML = renderTrackingTimeline(rows[0]);
+  } catch (err) {
+    console.error("Error consultando seguimiento:", err);
+    resultBox.innerHTML = `<p style="font-size:12px;color:#b91c1c;background:#fef2f2;padding:10px;border-radius:10px;margin:0;">No se pudo consultar el estado en este momento. Intenta de nuevo o escríbenos por WhatsApp.</p>`;
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Consultar estado";
+  }
+}
